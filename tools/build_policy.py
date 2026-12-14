@@ -8,6 +8,7 @@ SHA = re.compile(r'[0-9a-f]{40}')
 APP = re.compile(r'[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_-]*){2,}')
 REPOSITORY = re.compile(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+')
 RUST_SDK = 'org.freedesktop.Sdk.Extension.rust-stable'
+LLVM_SDK = re.compile(r'org\.freedesktop\.Sdk\.Extension\.llvm(\d+)')
 
 
 def require(value, message):
@@ -87,11 +88,21 @@ def inspect(manifest, repository, commit, app_id):
     for key in ('runtime', 'sdk'):
         require(matches(r'org\.(freedesktop|gnome|kde)\.[A-Za-z0-9_.-]+', manifest.get(key)),
                 'Select a Freedesktop, GNOME or KDE runtime and SDK from Flathub.')
-    require(matches(r'[A-Za-z0-9_.-]{1,50}', manifest.get('runtime-version')), 'Specify a runtime version.')
+    runtime_version = manifest['runtime-version']
+    require(matches(r'[A-Za-z0-9_.-]{1,50}', runtime_version), 'Specify a runtime version.')
     require(matches(r'[A-Za-z0-9_.-]{1,100}', manifest.get('command')), 'Specify the app executable in command.')
     extensions = manifest.get('sdk-extensions', [])
-    require(extensions == [] or (extensions == [RUST_SDK] and manifest['sdk'] == 'org.freedesktop.Sdk'),
-            f'The only supported SDK extension is {RUST_SDK}, with the Freedesktop SDK.')
+    extension_error = f'The only supported SDK extensions are {RUST_SDK} and one LLVM extension available for runtime {runtime_version}, with the Freedesktop SDK.'
+    require(isinstance(extensions, list) and all(isinstance(extension, str) for extension in extensions),
+            extension_error)
+    llvm = [LLVM_SDK.fullmatch(extension) for extension in extensions]
+    supported = {'25.08': {'20', '21'}}.get(runtime_version, set())
+    require(manifest['sdk'] == 'org.freedesktop.Sdk'
+            and (extensions == [] or (RUST_SDK in extensions
+                 and len(extensions) == len(set(extensions)) <= 2
+                 and all(match is not None and match[1] in supported
+                         for name, match in zip(extensions, llvm) if name != RUST_SDK))),
+            extension_error)
     matched = False
     sources = []
 

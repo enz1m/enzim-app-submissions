@@ -48,6 +48,8 @@ Supply a JSON Flatpak manifest with `app-id`, `runtime`, `runtime-version`,
 all Git modules to full commits and archives/files to SHA-256. No moving tags,
 branches, local directory sources or inline downloaded binaries. JSON is the
 initial manifest format; YAML can be converted to JSON before submission.
+The Freedesktop SDK accepts the Rust extension alone or with one LLVM extension
+available for the selected runtime branch.
 
 Declare public source locations for dependencies. Fetches during build must be
 represented as pinned sources rather than `curl | sh` or hidden Cargo/npm

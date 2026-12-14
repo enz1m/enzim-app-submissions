@@ -16,12 +16,32 @@ class BuildPolicy(unittest.TestCase):
         manifest={'app-id':'org.example.App','runtime':'org.freedesktop.Platform','sdk':'org.freedesktop.Sdk','runtime-version':'25.08','command':'app','modules':[{'name':'app','buildsystem':'simple','build-commands':['make'],'sources':[{'type':'git','url':'https://github.com/example/app','commit':'a'*40,'disable-submodules':True}]}]}
         self.assertEqual(builder.inspect(manifest,'example/app','a'*40,'org.example.App')['sources'][0]['commit'],'a'*40)
         self.assertEqual(builder.resolve(manifest, 'example/app', 'a'*40)['branch'], 'stable')
-        manifest['sdk-extensions'] = ['org.freedesktop.Sdk.Extension.rust-stable']
+        rust='org.freedesktop.Sdk.Extension.rust-stable'
+        llvm20='org.freedesktop.Sdk.Extension.llvm20'
+        llvm21='org.freedesktop.Sdk.Extension.llvm21'
+        manifest['sdk-extensions'] = [rust]
         builder.inspect(manifest, 'example/app', 'a'*40, 'org.example.App')
-        manifest['sdk-extensions'].append('org.freedesktop.Sdk.Extension.other')
-        with self.assertRaisesRegex(ValueError, 'only supported SDK extension'):
+        for extensions in ([rust,llvm20],[llvm20,rust],[rust,llvm21],[llvm21,rust]):
+            manifest['sdk-extensions']=extensions
             builder.inspect(manifest, 'example/app', 'a'*40, 'org.example.App')
-        manifest['sdk-extensions'].pop()
+        for extensions in ({rust:1,llvm21:2},123,[rust,123],[rust,[llvm21]],rust,
+                           [llvm21],[rust,llvm20,llvm21],
+                           [rust,'org.freedesktop.Sdk.Extension.other'],[rust,rust,llvm21],
+                           [rust,'org.freedesktop.Sdk.Extension.llvm19']):
+            manifest['sdk-extensions']=extensions
+            with self.assertRaisesRegex(ValueError, 'only supported SDK extensions'):
+                builder.inspect(manifest, 'example/app', 'a'*40, 'org.example.App')
+        manifest['sdk-extensions']=[rust,llvm21]
+        manifest['modules'][0]['sdk-extensions']=[llvm21]
+        with self.assertRaisesRegex(ValueError, 'unsupported build options'):
+            builder.inspect(manifest, 'example/app', 'a'*40, 'org.example.App')
+        del manifest['modules'][0]['sdk-extensions']
+        manifest['sdk']='org.gnome.Sdk'
+        manifest['runtime']='org.gnome.Platform'
+        with self.assertRaisesRegex(ValueError, 'only supported SDK extensions'):
+            builder.inspect(manifest, 'example/app', 'a'*40, 'org.example.App')
+        manifest['sdk']='org.freedesktop.Sdk'
+        manifest['runtime']='org.freedesktop.Platform'
         manifest['branch'] = 'beta'
         with self.assertRaisesRegex(ValueError, 'stable Flatpak branch'):
             builder.inspect(manifest, 'example/app', 'a'*40, 'org.example.App')
