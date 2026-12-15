@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
 - name: Private security report
-  url: https://github.com/enz1m/enzimos-app-submissions/security/advisories/new
+  url: https://github.com/enz1m/enzim-app-submissions/security/advisories/new
   about: Do not post unpublished vulnerabilities or secrets in public issues.
