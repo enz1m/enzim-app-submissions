@@ -1,4 +1,6 @@
 name: Trusted submission review checks
+# Public repositories block pull_request_target unless a repository Actions
+# event policy allows it for this workflow.
 on:
   pull_request_target:
     types: [opened, synchronize, reopened, ready_for_review]
