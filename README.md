@@ -27,7 +27,7 @@ This route needs no pull request from the developer.
 ## Advanced: submit packaging directly
 
 1. Read the [submission requirements](docs/REQUIREMENTS.md).
-2. [Open the New app form](https://github.com/enz1m/enzimos-app-submissions/issues/new?template=new-app.yml).
+2. [Open the New app form](https://github.com/enz1m/enzim-app-submissions/issues/new?template=new-app.yml).
    Supply your app details, pinned public source, manifest, ownership evidence,
    icon and screenshots. GitHub handles sign-in and file uploads. All submitted
    material is PUBLIC: do not upload passwords, keys, private documents or
@@ -50,7 +50,7 @@ through a separate release process.
 
 Select your app in the [developer dashboard](https://flatpak.enzim.dev/dashboard)
 and choose its next release. For direct packaging contributions, use the
-[Update app form](https://github.com/enz1m/enzimos-app-submissions/issues/new?template=update-app.yml)
+[Update app form](https://github.com/enz1m/enzim-app-submissions/issues/new?template=update-app.yml)
 and a PR changing only your app directory. The actor’s numeric GitHub ID must be one of the
 maintainers in the existing approved metadata (or a repository reviewer).
 Always include the new immutable source revision, version and release notes.
@@ -60,8 +60,8 @@ material branding/privacy changes need renewed review.
 
 ## Track your submission
 
-[Open submissions](https://github.com/enz1m/enzimos-app-submissions/issues) and
-[manifest reviews](https://github.com/enz1m/enzimos-app-submissions/pulls) are public.
+[Open submissions](https://github.com/enz1m/enzim-app-submissions/issues) and
+[manifest reviews](https://github.com/enz1m/enzim-app-submissions/pulls) are public.
 Reviewers maintain these labels:
 
 | Stage | Meaning |
